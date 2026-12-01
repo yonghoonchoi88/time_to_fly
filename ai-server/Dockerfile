@@ -3,9 +3,12 @@ FROM python:3.12-slim
 # WITH_YOLO=1 adds CPU torch + ultralytics; the default image serves the mock engine only.
 ARG WITH_YOLO=0
 
+# OPENCV_IO_MAX_IMAGE_PIXELS caps decoded size: a 100 KB PNG can declare 6000x6000 pixels
+# (108 MB as BGR). Never set it to an empty string; OpenCV aborts the process on that.
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    YOLO_CONFIG_DIR=/tmp/ultralytics
+    YOLO_CONFIG_DIR=/tmp/ultralytics \
+    OPENCV_IO_MAX_IMAGE_PIXELS=50000000
 
 WORKDIR /app
 

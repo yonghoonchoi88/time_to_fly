@@ -17,7 +17,12 @@ class ImageDecodeError(ValueError):
 def decode_image(data: bytes) -> np.ndarray:
     if not data:
         raise ImageDecodeError("empty upload")
-    image = cv2.imdecode(np.frombuffer(data, dtype=np.uint8), cv2.IMREAD_COLOR)
+    try:
+        image = cv2.imdecode(np.frombuffer(data, dtype=np.uint8), cv2.IMREAD_COLOR)
+    except cv2.error as exc:
+        # OpenCV raises (instead of returning None) when the header declares more
+        # pixels than OPENCV_IO_MAX_IMAGE_PIXELS. That is a bad upload, not a server fault.
+        raise ImageDecodeError("image exceeds the pixel limit or is corrupt") from exc
     if image is None:
         raise ImageDecodeError("cannot decode image")
     return image
