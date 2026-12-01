@@ -18,7 +18,7 @@ uvicorn main:app --port 8001   # http://localhost:8001/docs
 ```
 
 ## API
-- `POST /predict` (multipart, field `file`) → `{model, version, engine, latency_ms, width, height, candidates:[{defect_type, confidence, bbox:[x,y,w,h]}]}` · 422 undecodable · 413 too large
+- `POST /predict` (multipart, field `file`) → `{model, version, engine, latency_ms, width, height, candidates:[{defect_type, confidence, bbox:[x,y,w,h]}]}` · 422 undecodable or over the pixel limit · 413 too large
 - `GET /health` → `{status, engine, model_loaded}`
 - `GET /model` → `{name, engine, version, weights_sha256, imgsz, min_conf, class_names}`
 
@@ -31,6 +31,7 @@ uvicorn main:app --port 8001   # http://localhost:8001/docs
 | `IMGSZ` / `MIN_CONF` | `1280` / `0.10` | Inference size / noise floor (not a verdict threshold) |
 | `MAX_UPLOAD_MB` | `10` | 413 above this |
 | `MOCK_DEFECT_RATE` | `0.3` | Probability that the mock returns a candidate |
+| `OPENCV_IO_MAX_IMAGE_PIXELS` | OpenCV default (`50000000` in the Docker image) | 422 above this. Never set it empty; OpenCV aborts the process |
 
 The mock engine seeds its RNG from a SHA-256 of the image pixels, so the same image always gets the same result.
 
