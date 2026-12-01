@@ -27,7 +27,7 @@ uvicorn main:app --port 8001   # http://localhost:8001/docs
 |---|---|---|
 | `ENGINE` | `mock` | `mock` \| `yolo` |
 | `MODEL_WEIGHTS` | (none) | Required for yolo; startup fails if the file is missing |
-| `MODEL_NAME` / `MODEL_VERSION` | `kimchi-yolo` / `mock-0` | Matched against Django `ModelVersion` |
+| `MODEL_NAME` / `MODEL_VERSION` | `kimchi-yolo` / `mock-0` | Matched against Django `ModelVersion`; yolo requires `MODEL_VERSION` (not `mock-0`) |
 | `IMGSZ` / `MIN_CONF` | `1280` / `0.10` | Inference size / noise floor (not a verdict threshold) |
 | `MAX_UPLOAD_MB` | `10` | 413 above this |
 | `MOCK_DEFECT_RATE` | `0.3` | Probability that the mock returns a candidate |

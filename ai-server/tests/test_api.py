@@ -90,6 +90,7 @@ def test_upload_over_limit_returns_413(client):
 def test_yolo_with_missing_weights_fails_at_startup(monkeypatch, tmp_path):
     monkeypatch.setenv("ENGINE", "yolo")
     monkeypatch.setenv("MODEL_WEIGHTS", str(tmp_path / "missing.pt"))
+    monkeypatch.setenv("MODEL_VERSION", "yolo11n")  # a yolo server must report its own version    
     with pytest.raises(FileNotFoundError):
         with TestClient(create_app()):
             pass
@@ -98,5 +99,26 @@ def test_yolo_with_missing_weights_fails_at_startup(monkeypatch, tmp_path):
 def test_yolo_without_weights_setting_fails_at_startup(monkeypatch):
     monkeypatch.setenv("ENGINE", "yolo")
     with pytest.raises(ValueError):
+        with TestClient(create_app()):
+            pass
+
+
+@pytest.mark.parametrize("value", ["nan", "inf"])
+def test_non_finite_upload_limit_fails_at_startup(monkeypatch, value):
+    monkeypatch.setenv("MAX_UPLOAD_MB", value)
+    with pytest.raises(ValueError):
+        with TestClient(create_app()):
+            pass
+
+
+@pytest.mark.parametrize("version", [None, "mock-0"])
+def test_yolo_with_mock_version_label_fails_at_startup(monkeypatch, tmp_path, version):
+    weights = tmp_path / "w.pt"
+    weights.write_bytes(b"abc")
+    monkeypatch.setenv("ENGINE", "yolo")
+    monkeypatch.setenv("MODEL_WEIGHTS", str(weights))
+    if version is not None:
+        monkeypatch.setenv("MODEL_VERSION", version)
+    with pytest.raises(ValueError, match="MODEL_VERSION"):
         with TestClient(create_app()):
             pass

@@ -27,7 +27,7 @@ uvicorn main:app --port 8001   # http://localhost:8001/docs
 |---|---|---|
 | `ENGINE` | `mock` | `mock` \| `yolo` |
 | `MODEL_WEIGHTS` | (없음) | yolo일 때 필수, 파일이 없으면 시작 실패 |
-| `MODEL_NAME` / `MODEL_VERSION` | `kimchi-yolo` / `mock-0` | Django `ModelVersion`과 맞춰 볼 이름 |
+| `MODEL_NAME` / `MODEL_VERSION` | `kimchi-yolo` / `mock-0` | Django `ModelVersion`과 맞춰 볼 이름. yolo면 `MODEL_VERSION` 필수 (`mock-0` 불가) |
 | `IMGSZ` / `MIN_CONF` | `1280` / `0.10` | 추론 크기 / 노이즈 하한 (판정 기준 아님) |
 | `MAX_UPLOAD_MB` | `10` | 초과 시 413 |
 | `MOCK_DEFECT_RATE` | `0.3` | mock에서 후보가 나올 확률 |
