@@ -5,6 +5,7 @@ the mock path, the helpers below and CI never need the heavy dependencies.
 """
 
 import hashlib
+import threading
 from pathlib import Path
 from typing import Sequence
 
@@ -49,13 +50,18 @@ class YoloEngine:
         self._model = YOLO(str(weights))
         self._imgsz = imgsz
         self._min_conf = min_conf
+        # Sync endpoints run in FastAPI's thread pool, and a shared Ultralytics
+        # model is not thread-safe (its predictor keeps per-call state). Serialise calls;
+        # inference is CPU-bound, so parallel threads would not be faster anyway.
+        self._lock = threading.Lock()
         names = self._model.names
         self.class_names = [names[i] for i in sorted(names)]
 
     def detect(self, image: np.ndarray) -> list[Candidate]:
-        result = self._model.predict(
-            image, imgsz=self._imgsz, conf=self._min_conf, verbose=False
-        )[0]
+        with self._lock:
+            result = self._model.predict(
+                image, imgsz=self._imgsz, conf=self._min_conf, verbose=False
+            )[0]
         height, width = image.shape[:2]
         boxes = result.boxes
         return [
