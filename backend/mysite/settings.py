@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.ai_gateway",
     "apps.inspection",
+    "apps.dashboard",
 ]
 
 MIDDLEWARE = [
